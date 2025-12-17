@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mary Maloy — Resume</title>
+    <style>
+        :root {
+            --bg: #f7f3ef;
+            --card: #ffffff;
+            --accent: #cfa7b8;
+            --accent-text: #6b3b4a;
+            --text: #2b2b2b;
+            --muted: #6b6b6b;
+            --glass: rgba(255, 255, 255, 0.92);
+
+            --header-height: 80px;
+            --page-gap: 28px;
+            --max-width: 980px;
+            --sidebar-width: 240px;
+            font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            background: linear-gradient(180deg, var(--bg), #fff);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ---------------------------
+       FULL-WIDTH HEADER (static in layout)
+       - occupies vertical space so no content overlaps
+       - visually hides on scroll down (transform) but keeps reserved space
+       --------------------------- */
+        .site-header {
+            height: var(--header-height);
+            width: 100%;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 120;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.0), rgba(255, 255, 255, 0.02));
+            border-bottom: 0px solid rgba(0, 0, 0, 0.03);
+            box-sizing: border-box;
+            transition: transform 280ms ease;
+            will-change: transform;
+        }
+
+        /* when header should hide, translate upward out of view (visual only) */
+        .site-header.hidden {
+            transform: translateY(-100%);
+        }
+
+        /* burger placed inside header - absolutely positioned so it doesn't affect layout */
+        .header-burger {
+            position: absolute;
+            /* try to sit to the left of the centered resume; will adapt with resize via CSS calc/max */
+            left: max(16px, calc(50% - var(--max-width)/2 - 56px));
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 125;
+        }
+
+        .burger {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 15px;
+            color: var(--accent-text);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .burger:hover {
+            background: rgba(0, 0, 0, 0.04);
+        }
+
+        /* ---------------------------
+       MAIN APP AREA: everything sits under header (space reserved)
+       --------------------------- */
+        main.app {
+            padding-top: calc(var(--header-height) + var(--page-gap));
+            min-height: calc(100vh - var(--header-height));
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* center column: resume stays centered regardless of sidebar */
+        .center-col {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 24px;
+            box-sizing: border-box;
+        }
+
+        .resume-wrap {
+            width: 100%;
+            background: var(--glass);
+            border-radius: 14px;
+            box-shadow: 0 10px 30px rgba(30, 30, 30, 0.08);
+            overflow: hidden;
+            padding: 28px;
+            box-sizing: border-box;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        /* ---------------------------
+       SIDEBAR
+       - starts hidden on load (transform off-screen)
+       - when visible, positioned relative to the centered resume on wide screens
+       - fallback to left:16px for narrow screens so it never gets cut off
+       --------------------------- */
+        .sidebar {
+            width: var(--sidebar-width);
+            box-sizing: border-box;
+            padding: 18px;
+            z-index: 110;
+            transition: transform 260ms cubic-bezier(.2, .9, .3, 1), opacity 200ms ease;
+            opacity: 0;
+            pointer-events: none;
+            position: fixed;
+            top: calc(var(--header-height) + var(--page-gap));
+            left: max(16px, calc(50% - var(--max-width)/2 - var(--sidebar-width) - 24px));
+            /* limit sidebar height so it never overflows the viewport */
+            height: calc(100vh - var(--header-height) - var(--page-gap) - 24px);
+            overflow: auto;
+            border-radius: 12px;
+        }
+
+        /* hidden state (default) - moved left out of view */
+        .sidebar.hidden {
+            transform: translateX(-320px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* visible state */
+        .sidebar.visible {
+            transform: translateX(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .menu {
+            background: var(--glass);
+            border-radius: 12px;
+            padding: 12px;
+            box-shadow: 0 10px 30px rgba(30, 30, 30, 0.05);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .menu h3 {
+            margin: 0 0 8px 0;
+            font-size: 14px;
+            color: var(--accent-text);
+        }
+
+        .menu a {
+            display: block;
+            padding: 9px 10px;
+            text-decoration: none;
+            color: var(--text);
+            border-radius: 8px;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .menu a:hover {
+            background: linear-gradient(180deg, rgba(207, 167, 184, 0.10), rgba(255, 255, 255, 0.0));
+            border-left: 3px solid var(--accent);
+            padding-left: 8px;
+        }
+
+        /* ensure sidebar isn't cut off when the window shrinks too much:
+       when the viewport is narrower than the centered resume area, pin the sidebar to the left edge
+       (left already uses max() so this will fall back to 16px).
+    */
+        @media (max-width: 920px) {
+            .sidebar {
+                left: 16px;
+                width: 260px;
+                top: var(--header-height);
+                height: calc(100vh - var(--header-height));
+                border-radius: 0 12px 12px 0;
+            }
+
+            .header-burger {
+                left: 16px;
+            }
+        }
+
+        /* ---------------------------
+       Resume interior visual styles (kept classy)
+       --------------------------- */
+        header.card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .name-block {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 30px;
+            letter-spacing: 0.2px;
+            color: var(--accent-text);
+        }
+
+        .sub {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .hero-accent {
+            background: linear-gradient(135deg, rgba(207, 167, 184, 0.08), rgba(255, 255, 255, 0.0));
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            border: 1px solid rgba(207, 167, 184, 0.18);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-top: 6px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 6px 18px rgba(30, 30, 30, 0.04);
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        .card.full {
+            grid-column: 1 / -1;
+        }
+
+        /* --- Education: text + image side-by-side (option C) --- */
+        .edu-row {
+            display: flex;
+            gap: 18px;
+            align-items: flex-start;
+        }
+
+        .edu-text {
+            flex: 1 1 0;
+            min-width: 0;
+            /* ensure long text truncation behaves on narrow screens */
+        }
+
+        .edu-image {
+            flex: 0 0 220px;
+            width: 220px;
+            max-width: 30%;
+            align-self: flex-start;
+            /* <-- keeps the image aligned to the top of the card */
+            margin-top: -30px;
+            /* <-- nudges the entire image upward */
+            margin-right: 30px;
+        }
+
+
+        .edu-image img {
+            width: 100%;
+            height: 250px;
+            /* portrait height */
+            object-fit: cover;
+            /* zooms/crops image like a headshot */
+            object-position: top;
+            /* keeps your face/hair near the top of the crop */
+            border-radius: 10px;
+            display: block;
+            box-shadow: 0 6px 18px rgba(30, 30, 30, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+
+        /* Responsive: stack image under text on narrow widths */
+        @media (max-width: 760px) {
+            .edu-row {
+                flex-direction: column;
+            }
+
+            .edu-image {
+                width: 100%;
+                flex: 0 0 auto;
+            }
+        }
+
+
+        .section-title {
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 16px;
+            color: var(--accent-text);
+        }
+
+        p.small {
+            margin: 8px 0 0 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .job {
+            margin-bottom: 12px;
+        }
+
+        .job .role {
+            font-weight: 600;
+            font-size: 15px;
+            margin: 0;
+        }
+
+        .job .meta {
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        ul.bullets {
+            margin: 8px 0 0 18px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.45;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .chip {
+            background: linear-gradient(180deg, rgba(207, 167, 184, 0.12), rgba(207, 167, 184, 0.03));
+            border: 1px solid rgba(207, 167, 184, 0.22);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 13px;
+            color: var(--text);
+            box-shadow: 0 4px 10px rgba(207, 167, 184, 0.06);
+        }
+
+        .interests-list {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .interest {
+            background: linear-gradient(180deg, rgba(215, 183, 201, 0.10), rgba(255, 255, 255, 0.0));
+            border: 1px solid rgba(207, 167, 184, 0.28);
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        footer {
+            margin-top: 20px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(0, 0, 0, 0.04);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .contact {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0;
+            flex-wrap: wrap;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        .contact .contact-item {
+            display: inline-block;
+            padding: 8px 12px;
+        }
+
+        .contact .contact-item+.contact-item::before {
+            content: "|";
+            margin: 0 0;
+            color: rgba(0, 0, 0, 0.12);
+            padding-right: 12px;
+        }
+
+        a.link {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            border-bottom: 1px dashed rgba(207, 167, 184, 0.18);
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            * {
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- header (static in layout): will visually hide on scroll -->
+    <div class="site-header" role="banner" id="siteHeader">
+        <div class="header-burger" aria-hidden="false">
+            <button id="burger" class="burger" aria-controls="sidebar" aria-expanded="false"
+                aria-label="Toggle navigation menu">☰ Menu</button>
+        </div>
+    </div>
+
+    <main class="app" role="application" aria-label="Resume application">
+
+        <!-- Sidebar: hidden by default; will become visible when you press the menu button -->
+        <aside id="sidebar" class="sidebar hidden" aria-hidden="true" role="navigation"
+            aria-label="Primary navigation pane">
+            <div class="menu">
+                <h3>Additional Info</h3>
+                <a href="index.html">A Hobby of Mine</a>
+                <a href="app.html">Web App</a>
+                <a href="resume.html">Resume</a>
+            </div>
+        </aside>
+
+        <!-- Center column containing the resume (always centered) -->
+        <div class="center-col">
+            <div class="resume-wrap" role="main" aria-labelledby="nameHeading">
+
+                <header class="card-header">
+                    <div class="name-block">
+                        <h1 id="nameHeading">Mary Maloy</h1>
+                        <div class="sub">Bachelor of Science in Business — Pre-Business (Brigham Young University)</div>
+                    </div>
+                    <div class="hero-accent" aria-hidden="true">Last Updated: 10 December 2025</div>
+                </header>
+
+                <section class="grid">
+                    <article class="card full" aria-labelledby="eduHeading">
+                        <div class="section-title">
+                            <h2 id="eduHeading">Education</h2>
+                        </div>
+
+                        <div class="edu-row">
+                            <!-- left: education text -->
+                            <div class="edu-text">
+                                <div class="job">
+                                    <p class="role">Brigham Young University — Marriott School of Business</p>
+                                    <p class="meta">Bachelor's of Science in Business — Sep 2022 – Present • GPA 3.95
+                                    </p>
+                                    <p class="small">Major: Pre-Business.</p>
+                                </div>
+
+                                <div class="job">
+                                    <p class="role">Northern Virginia Community College</p>
+                                    <p class="meta">Associate's Degree — Aug 2021 – May 2022 • GPA 4.0</p>
+                                    <p class="small">Dual enrollment with Hayfield Secondary School; nine college
+                                        credits.</p>
+                                </div>
+                            </div>
+
+                            <!-- right: profile image -->
+                            <div class="edu-image" aria-hidden="false">
+                                <img src="Images/ProfilePic.jpeg" alt="Portrait of Mary Maloy" height="300">
+                            </div>
+                        </div>
+                    </article>
+
+
+                    <article class="card full" aria-labelledby="expHeading">
+                        <div class="section-title">
+                            <h2 id="expHeading">Experience</h2>
+                        </div>
+
+                        <div class="job">
+                            <p class="role">Audio Engineer — BYU OIT AV Productions (Provo, UT)</p>
+                            <p class="meta">Aug 2022 – Dec 2022, Sep 2024 – Present</p>
+                            <ul class="bullets">
+                                <li>Managed a wide range of audio hardware & software; completed regular training on
+                                    audio theory.</li>
+                                <li>Coordinated multiple teams during live events, troubleshooting issues under time
+                                    pressure (1–2 events weekly).</li>
+                                <li>Practiced professional communication and problem-solving with complex soft/hardware
+                                    setups.</li>
+                            </ul>
+                        </div>
+
+                        <div class="job">
+                            <p class="role">Ecclesiastical Representative — Church of Jesus Christ of Latter-day Saints
+                                (Anchorage, AK)</p>
+                            <p class="meta">Jan 2023 – Jul 2024</p>
+                            <ul class="bullets">
+                                <li>Led and supported diverse groups; developed leadership, persistence, and consistent
+                                    service habits.</li>
+                                <li>Worked daily with people from varied cultural backgrounds and coordinated small
+                                    teams (up to 7).</li>
+                            </ul>
+                        </div>
+
+                        <div class="job">
+                            <p class="role">Sandwich Artist — Subway (Springfield, VA)</p>
+                            <p class="meta">Jan 2021 – Jul 2022</p>
+                            <ul class="bullets">
+                                <li>Collaborated across changing teams and ensured excellent guest experience during
+                                    multi-hour shifts.</li>
+                            </ul>
+                        </div>
+
+                        <div class="job">
+                            <p class="role">Office Assistant — Lazear Family Dentistry (Springfield, VA)</p>
+                            <p class="meta">Sep 2021 – May 2022</p>
+                            <ul class="bullets">
+                                <li>Supported dental staff with organization, cleaning, and administrative tasks during
+                                    closing hours.</li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <article class="card" aria-labelledby="skillsHeading">
+                        <div class="section-title">
+                            <h2 id="skillsHeading">Skills & Strengths</h2>
+                        </div>
+                        <div class="chips">
+                            <div class="chip">Excel</div>
+                            <div class="chip">Troubleshooting under pressure</div>
+                            <div class="chip">Team coordination</div>
+                            <div class="chip">Leadership</div>
+                            <div class="chip">Organization</div>
+                            <div class="chip">Emotional intelligence</div>
+                            <div class="chip">Reliable & timely</div>
+                            <div class="chip">Basic coding</div>
+                            <div class="chip">Audio hardware & software</div>
+                        </div>
+                    </article>
+
+                    <article class="card" aria-labelledby="interestsHeading">
+                        <div class="section-title">
+                            <h2 id="interestsHeading">Interests</h2>
+                        </div>
+                        <div class="interests-list">
+                            <div class="interest">Musical instruments</div>
+                            <div class="interest">Personal finance</div>
+                            <div class="interest">Reading</div>
+                            <div class="interest">Yoga</div>
+                            <div class="interest">Hiking</div>
+                            <div class="interest">Organizing</div>
+                            <div class="interest">Church community</div>
+                        </div>
+                    </article>
+                </section>
+
+                <footer>
+                    <div class="contact" aria-label="Contact information">
+                        <span class="contact-item"><a class="link"
+                                href="mailto:marymaloy2@gmail.com">marymaloy2@gmail.com</a></span>
+                        <span class="contact-item">(702) 357-0964</span>
+                        <span class="contact-item"><a class="link" href="https://www.linkedin.com/in/mary-maloy2"
+                                target="_blank" rel="noopener">linkedin.com/in/mary-maloy2</a></span>
+                    </div>
+                </footer>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const burger = document.getElementById('burger');
+            const sidebar = document.getElementById('sidebar');
+            const header = document.getElementById('siteHeader');
+
+            // Sidebar control: start hidden on load
+            function showSidebar() {
+                sidebar.classList.remove('hidden');
+                sidebar.classList.add('visible');
+                sidebar.setAttribute('aria-hidden', 'false');
+                burger.setAttribute('aria-expanded', 'true');
+            }
+            function hideSidebar() {
+                sidebar.classList.remove('visible');
+                sidebar.classList.add('hidden');
+                sidebar.setAttribute('aria-hidden', 'true');
+                burger.setAttribute('aria-expanded', 'false');
+            }
+
+            // always start hidden
+            hideSidebar();
+
+            burger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (sidebar.classList.contains('visible')) hideSidebar();
+                else showSidebar();
+            });
+
+            // close on outside click (only when overlay is visible or on small screens)
+            document.addEventListener('click', (e) => {
+                if (sidebar.classList.contains('visible')) {
+                    if (!sidebar.contains(e.target) && !burger.contains(e.target)) {
+                        hideSidebar();
+                    }
+                }
+            });
+
+            // Recompute sidebar left when resizing (keeps it "moving with page")
+            function recomputeSidebarPosition() {
+                // CSS uses max() for left; no JS required for most cases. But ensure aria/visibility consistent.
+                // If sidebar would overflow viewport width, nudge it to left:16px (handled in CSS media-query).
+                // No explicit JS needed.
+            }
+            window.addEventListener('resize', recomputeSidebarPosition);
+
+            // HEADER hide / show on scroll
+            let lastScroll = window.scrollY;
+            let ticking = false;
+            const delta = 10;
+
+            function onScroll() {
+                const current = window.scrollY;
+                // ignore tiny scrolls
+                if (Math.abs(current - lastScroll) <= delta) {
+                    ticking = false;
+                    return;
+                }
+                if (current > lastScroll && current > 80) {
+                    // scrolling down -> hide header visually
+                    header.classList.add('hidden');
+                } else {
+                    // scrolling up -> show header
+                    header.classList.remove('hidden');
+                }
+                lastScroll = current;
+                ticking = false;
+            }
+
+            window.addEventListener('scroll', () => {
+                if (!ticking) {
+                    window.requestAnimationFrame(onScroll);
+                    ticking = true;
+                }
+            }, { passive: true });
+
+            // Accessibility: close sidebar with Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && sidebar.classList.contains('visible')) {
+                    hideSidebar();
+                }
+            });
+
+            // initial setup
+            recomputeSidebarPosition();
+        })();
+    </script>
+</body>
+
+</html>
